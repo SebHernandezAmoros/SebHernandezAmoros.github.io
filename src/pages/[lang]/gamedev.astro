@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import GameCard from '../../components/gamedev/GameCard.astro';
+import avatar from '../../assets/brand/avatar.png';
+import { categoryLabel, categoryOrder, entries, gdContact, gdUi, skills } from '../../data/gamedev';
+import { langs } from '../../data/site';
+import type { Lang } from '../../data/site';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = gdUi[lang];
+// Solo categorías con entradas.
+const groups = categoryOrder
+  .map((c) => ({ c, items: entries.filter((e) => e.category === c) }))
+  .filter((g) => g.items.length > 0);
+const txt = (i: string | Record<'es' | 'en', string>) => (typeof i === 'string' ? i : i[lang]);
+const nav = [
+  { href: '#presentacion', label: t.nav.about },
+  { href: '#trabajos', label: t.nav.work },
+  { href: '#tecnologias', label: t.nav.skills },
+  { href: '#contacto', label: t.nav.contact },
+];
+---
+<Base lang={lang} title={t.title} description={t.description} path="gamedev/" theme="gd">
+  <a class="skip" href="#main">{t.skip}</a>
+  <SiteHeader lang={lang} brand="SHA // GAME DEV" brandHref="#presentacion" nav={nav} navLabel={t.navLabel} langLabel={t.langLabel} langPath="gamedev/" extra={{ href: `/${lang}/`, label: t.backShort }} />
+  <main id="main" class="wrap">
+    <section id="presentacion" class="hero" aria-labelledby="gd-title">
+      <div class="hero-art">
+        <div class="avatar-frame"><div class="avatar-wrap"><Image class="avatar" src={avatar} alt={t.avatarAlt} width={340} height={340} loading="eager" /></div></div>
+      </div>
+      <div>
+        <p class="kicker cursor">{t.kicker}</p>
+        <h1 id="gd-title">{t.h1}</h1>
+        <p class="subtitle">{t.lead}</p>
+        <div class="btn-row">
+          <a class="btn primary" href="#trabajos">{t.ctaWork} →</a>
+          <a class="btn" href="#contacto">{t.ctaContact}</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="trabajos" class="section" aria-labelledby="gd-work">
+      <div class="section-title"><h2 id="gd-work">{t.sections.work}</h2></div>
+      {groups.map((g) => (
+        <section aria-labelledby={`cat-${g.c}`} style="margin-bottom:2.2rem">
+          <h3 id={`cat-${g.c}`} style="margin-bottom:1rem">▸ {categoryLabel[g.c][lang]}</h3>
+          <div style="display:grid;gap:1.6rem">{g.items.map((e) => <GameCard lang={lang} entry={e} />)}</div>
+        </section>
+      ))}
+    </section>
+
+    <section id="tecnologias" class="section" aria-labelledby="gd-tech">
+      <div class="section-title"><h2 id="gd-tech">{t.sections.skills}</h2></div>
+      <div class="skills-grid">
+        {skills.map((g) => (
+          <div class="win"><div class="bar"><span>{g.group[lang]}</span></div><div class="body">{g.items.map((i) => <span class="chip">{txt(i)}</span>)}</div></div>
+        ))}
+      </div>
+    </section>
+
+    <section id="contacto" class="section" aria-labelledby="gd-contact">
+      <div class="section-title"><h2 id="gd-contact">{t.sections.contact}</h2></div>
+      <div class="win"><div class="bar"><span>contact.txt</span></div><div class="body">
+        <p>{t.contactLead}</p>
+        <ul class="contact-list">
+          <li><strong>{t.email}:</strong> <a href={`mailto:${gdContact.email}?subject=Game%20Dev%20Portfolio`}>{gdContact.email}</a></li>
+          <li><strong>itch.io:</strong> <a href={gdContact.itch} target="_blank" rel="noopener noreferrer">ollcaih.itch.io</a></li>
+          <li><strong>GitHub:</strong> <a href={gdContact.github} target="_blank" rel="noopener noreferrer">github.com/SebHernandezAmoros</a></li>
+        </ul>
+      </div></div>
+    </section>
+
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} {t.footer}</span>
+      <a href={`/${lang}/`}>{t.back}</a>
+    </footer>
+  </main>
+</Base>

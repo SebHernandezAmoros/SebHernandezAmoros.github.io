@@ -1,0 +1,45 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import banner from '../assets/brand/banner.png';
+import { SITE } from '../data/site';
+import type { Lang } from '../data/site';
+
+interface Props { lang: Lang; title: string; description: string; theme?: 'main' | 'gd'; path: string; noindexHint?: boolean }
+const { lang, title, description, theme = 'main', path } = Astro.props;
+const og = await getImage({ src: banner, width: 1200, format: 'png' });
+const ogUrl = new URL(og.src, SITE).href;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const canonical = `${SITE}/${lang}/${path}`;
+const alt = `${SITE}/${other}/${path}`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme === 'gd' ? '#101810' : '#b8d0b5'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={other} href={alt} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_PE' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class={theme === 'gd' ? 'gd' : ''}>
+    <slot />
+  </body>
+</html>
