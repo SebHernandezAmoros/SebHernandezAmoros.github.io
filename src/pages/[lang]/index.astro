@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import Hero from '../../components/main/Hero.astro';
+import ProjectCard from '../../components/main/ProjectCard.astro';
+import Experience from '../../components/main/Experience.astro';
+import { contact, education, langs, projects, skills, ui } from '../../data/site';
+import type { Lang } from '../../data/site';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const nav = [
+  { href: '#inicio', label: t.nav.home },
+  { href: '#proyectos', label: t.nav.projects },
+  { href: '#experiencia', label: t.nav.experience },
+  { href: '#competencias', label: t.nav.skills },
+  { href: '#formacion', label: t.nav.education },
+  { href: '#contacto', label: t.nav.contact },
+];
+const txt = (i: string | Record<'es' | 'en', string>) => (typeof i === 'string' ? i : i[lang]);
+---
+<Base lang={lang} title={t.title} description={t.description} path="">
+  <a class="skip" href="#main">{t.skip}</a>
+  <SiteHeader lang={lang} brand="Sebastián Hernández Amorós" brandHref="#inicio" nav={nav} navLabel={t.navLabel} langLabel={t.langLabel} langPath="" />
+  <main id="main" class="wrap">
+    <Hero lang={lang} />
+
+    <section id="proyectos" class="section" aria-labelledby="h-proyectos">
+      <div class="section-title"><h2 id="h-proyectos">{t.sections.projects}</h2></div>
+      <div class="projects-list">{projects.map((p) => <ProjectCard lang={lang} project={p} />)}</div>
+    </section>
+
+    <section id="experiencia" class="section" aria-labelledby="h-exp">
+      <div class="section-title"><h2 id="h-exp">{t.sections.experience}</h2></div>
+      <Experience lang={lang} />
+    </section>
+
+    <section id="competencias" class="section" aria-labelledby="h-skills">
+      <div class="section-title"><h2 id="h-skills">{t.sections.skills}</h2></div>
+      <div class="skills-grid">
+        {skills.map((g) => (
+          <div class="panel">
+            <h3>{g.group[lang]}</h3>
+            {g.items.map((i) => <span class="chip">{txt(i)}</span>)}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="formacion" class="section edu" aria-labelledby="h-edu">
+      <div class="section-title"><h2 id="h-edu">{t.sections.education}</h2></div>
+      <div class="panel">
+        <h3>{education.school}</h3>
+        <p><strong>{education.degree[lang]}</strong><br />{education.years} · {education.note[lang]}</p>
+        <h3>{t.eduCourses}</h3>
+        <ul>{education.courses[lang].map((c) => <li>{c}</li>)}</ul>
+        <h3>{t.eduInterests}</h3>
+        <ul>{education.interests[lang].map((c) => <li>{c}</li>)}</ul>
+        <p class="muted"><small>{t.eduInterestsNote}</small></p>
+      </div>
+    </section>
+
+    <section id="contacto" class="section" aria-labelledby="h-contact">
+      <div class="section-title"><h2 id="h-contact">{t.sections.contact}</h2></div>
+      <div class="panel">
+        <p>{t.contactIntro}</p>
+        <ul class="contact-list">
+          <li><strong>GitHub:</strong> <a href={contact.github} target="_blank" rel="noopener noreferrer">github.com/SebHernandezAmoros</a></li>
+          <li><strong>LinkedIn:</strong> <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/sebastian-amoros</a></li>
+          <li><strong>{t.email}:</strong> <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><strong>{t.location}:</strong> {contact.location}</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} Sebastián Hernández Amorós · {t.footer}</span>
+      <a href="#inicio">{t.back} ↑</a>
+    </footer>
+  </main>
+
+  <!-- Easter egg: código Konami o 5 clics rápidos sobre el avatar abren el portafolio de videojuegos. -->
+  <script define:vars={{ target: `/${lang}/gamedev/` }}>
+    const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    let i = 0;
+    addEventListener('keydown', (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      i = k === seq[i] ? i + 1 : (k === seq[0] ? 1 : 0);
+      if (i === seq.length) location.href = target;
+    });
+    const av = document.getElementById('avatar');
+    let clicks = [];
+    av?.addEventListener('click', () => {
+      const now = Date.now();
+      clicks = clicks.filter((t) => now - t < 3000).concat(now);
+      if (clicks.length >= 5) location.href = target;
+    });
+  </script>
+</Base>

@@ -1,0 +1,27 @@
+---
+import { experience, ui } from '../../data/site';
+import type { Lang } from '../../data/site';
+const { lang } = Astro.props as { lang: Lang };
+const recent = experience.filter((e) => e.featured);
+const older = experience.filter((e) => !e.featured);
+---
+<ol class="timeline">
+  {recent.map((e) => (
+    <li>
+      <div><span class="year">{e.year}</span><span class="org">{e.org}</span></div>
+      <p class="role">{e.role[lang]}</p>
+      <p class="period">{e.period[lang]}</p>
+      {e.intro && <p>{e.intro[lang]}</p>}
+      {e.bullets && <ul>{e.bullets[lang].map((b) => <li>{b}</li>)}</ul>}
+    </li>
+  ))}
+</ol>
+<h3 class="sr-only">{ui[lang].earlier}</h3>
+<ol class="timeline compact">
+  {older.map((e) => (
+    <li>
+      <div><span class="year">{e.year}</span><span class="org">{e.org}</span> — {e.role[lang]}</div>
+      <p class="period">{e.period[lang]}{e.intro ? ` · ${e.intro[lang]}` : ''}</p>
+    </li>
+  ))}
+</ol>

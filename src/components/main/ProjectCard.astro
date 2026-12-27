@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { ui, projects } from '../../data/site';
+import type { Lang } from '../../data/site';
+interface Props { lang: Lang; project: (typeof projects)[number] }
+const { lang, project: p } = Astro.props;
+const t = ui[lang].project;
+const [main, ...rest] = p.images;
+---
+<article class="win project-win" aria-labelledby={`p-${p.id}`}>
+  <div class="bar"><span>{p.id}.exe</span><span class="dots" aria-hidden="true">▪▫✕</span></div>
+  <div class="body game">
+  <div class="shots">
+    <Image class="main-shot" src={main.src} alt={main.alt[lang]} widths={[480, 720, 960]} sizes="(min-width: 860px) 520px, 92vw" loading="lazy" />
+    {rest.length > 0 && (
+      <div class="thumbs">
+        {rest.map((im) => (
+          <a href={im.src.src} target="_blank" rel="noopener noreferrer" aria-label={`${im.alt[lang]} (${t.shots})`}>
+            <Image src={im.src} alt={im.alt[lang]} width={240} loading="lazy" />
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+  <div>
+  <h3 id={`p-${p.id}`}>{p.name}</h3>
+  <div>{p.stack.map((s) => <span class="chip">{s}</span>)}</div>
+  <p>{p.summary[lang]}</p>
+  <dl class="meta"><dt>{t.status}</dt><dd>{p.status[lang]}</dd></dl>
+  <strong class="sr-only">{t.features}</strong>
+  <ul class="feat">{p.features[lang].map((f) => <li>{f}</li>)}</ul>
+  <div class="btn-row">
+    <a class="btn sm primary" href={p.demo} target="_blank" rel="noopener noreferrer">{t.demo} →</a>
+    <a class="btn sm" href={p.repo} target="_blank" rel="noopener noreferrer">{t.code} →</a>
+  </div>
+  </div>
+  </div>
+</article>

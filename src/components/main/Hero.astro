@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../../assets/brand/avatar.png';
+import { contact, ui } from '../../data/site';
+import { cvHref } from '../../lib/cv';
+import type { Lang } from '../../data/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<section id="inicio" class="hero" aria-labelledby="hero-title">
+  <div class="hero-art">
+    <div class="avatar-frame"><Image id="avatar" class="avatar" src={avatar} alt={t.avatarAlt} width={340} height={340} loading="eager" /></div>
+  </div>
+  <div>
+    <p class="name">Sebastián Hernández Amorós</p>
+    <h1 id="hero-title">{t.role}</h1>
+    <p class="subtitle">{t.subtitle}</p>
+    <p class="muted">{t.degree}</p>
+    <p class="intro">{t.intro}</p>
+    <div class="btn-row">
+      <a class="btn primary" href="#proyectos">{t.ctaProjects} →</a>
+      {cvHref && <a class="btn" href={cvHref} download>{t.ctaCv} ↓</a>}
+    </div>
+    <div class="social">
+      <a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+</section>

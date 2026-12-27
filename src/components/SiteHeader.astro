@@ -1,0 +1,20 @@
+---
+// Cabecera compartida por ambos portafolios: marca, navegación por anclas y selector ES/EN.
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; brand: string; brandHref: string; nav: { href: string; label: string }[]; navLabel: string; langLabel: string; langPath: string; extra?: { href: string; label: string } }
+const { lang, brand, brandHref, nav, navLabel, langLabel, langPath, extra } = Astro.props;
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={brandHref}>{brand}</a>
+    <nav class="nav" aria-label={navLabel}>
+      {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      {extra && <a href={extra.href}>{extra.label}</a>}
+      <span class="lang" role="group" aria-label={langLabel}>
+        <a href={`/es/${langPath}`} hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/en/${langPath}`} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      </span>
+    </nav>
+  </div>
+</header>
